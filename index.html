@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Engineering Guide</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-teal-800: rgba(41, 150, 161, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-slate-500-rgb: 98, 108, 113;
+            --color-red-500-rgb: 192, 21, 47;
+            --color-red-400-rgb: 255, 84, 89;
+            --color-orange-500-rgb: 168, 75, 47;
+            --color-orange-400-rgb: 230, 129, 97;
+            --color-bg-1: rgba(59, 130, 246, 0.08);
+            --color-bg-2: rgba(245, 158, 11, 0.08);
+            --color-bg-3: rgba(34, 197, 94, 0.08);
+            --color-bg-4: rgba(239, 68, 68, 0.08);
+            --color-bg-5: rgba(147, 51, 234, 0.08);
+            --color-bg-6: rgba(249, 115, 22, 0.08);
+            --color-bg-7: rgba(236, 72, 153, 0.08);
+            --color-bg-8: rgba(6, 182, 212, 0.08);
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-primary-active: var(--color-teal-700);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-btn-primary-text: var(--color-cream-50);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-error: var(--color-red-500);
+            --color-success: var(--color-teal-500);
+            --color-warning: var(--color-orange-500);
+            --color-info: var(--color-slate-500);
+            --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+            --focus-ring: 0 0 0 3px var(--color-focus-ring);
+            --focus-outline: 2px solid var(--color-primary);
+            --status-bg-opacity: 0.15;
+            --status-border-opacity: 0.25;
+            --color-success-rgb: 33, 128, 141;
+            --color-error-rgb: 192, 21, 47;
+            --color-warning-rgb: 168, 75, 47;
+            --color-info-rgb: 98, 108, 113;
+            --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-size-xs: 11px;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-md: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-size-4xl: 30px;
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 550;
+            --font-weight-bold: 600;
+            --line-height-tight: 1.2;
+            --line-height-normal: 1.5;
+            --space-4: 4px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --radius-sm: 6px;
+            --radius-base: 8px;
+            --radius-md: 10px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --duration-fast: 150ms;
+            --duration-normal: 250ms;
+            --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-gray-400-rgb: 119, 124, 124;
+                --color-teal-300-rgb: 50, 184, 198;
+                --color-gray-300-rgb: 167, 169, 169;
+                --color-gray-200-rgb: 245, 245, 245;
+                --color-bg-1: rgba(29, 78, 216, 0.15);
+                --color-bg-2: rgba(180, 83, 9, 0.15);
+                --color-bg-3: rgba(21, 128, 61, 0.15);
+                --color-bg-4: rgba(185, 28, 28, 0.15);
+                --color-bg-5: rgba(107, 33, 168, 0.15);
+                --color-bg-6: rgba(194, 65, 12, 0.15);
+                --color-bg-7: rgba(190, 24, 93, 0.15);
+                --color-bg-8: rgba(8, 145, 178, 0.15);
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-primary-hover: var(--color-teal-400);
+                --color-primary-active: var(--color-teal-800);
+                --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+                --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+                --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-error: var(--color-red-400);
+                --color-success: var(--color-teal-300);
+                --color-warning: var(--color-orange-400);
+                --color-info: var(--color-gray-300);
+                --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+                --color-btn-primary-text: var(--color-slate-900);
+                --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+                --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+                --color-select-caret: rgba(var(--color-gray-200-rgb), 0.8);
+                --color-success-rgb: var(--color-teal-300-rgb);
+                --color-error-rgb: var(--color-red-400-rgb);
+                --color-warning-rgb: var(--color-orange-400-rgb);
+                --color-info-rgb: var(--color-gray-300-rgb);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background: var(--color-background);
+            color: var(--color-text);
+            line-height: var(--line-height-normal);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-20);
+        }
+
+        header {
+            text-align: center;
+            padding: var(--space-32) 0;
+            border-bottom: 1px solid var(--color-border);
+            margin-bottom: var(--space-32);
+        }
+
+        h1 {
+            font-size: var(--font-size-4xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text);
+            margin-bottom: var(--space-12);
+        }
+
+        .subtitle {
+            font-size: var(--font-size-lg);
+            color: var(--color-text-secondary);
+        }
+
+        nav {
+            display: flex;
+            gap: var(--space-12);
+            justify-content: center;
+            margin-bottom: var(--space-32);
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: var(--space-12) var(--space-24);
+            border: none;
+            border-radius: var(--radius-base);
+            background: var(--color-secondary);
+            color: var(--color-text);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            transition: all var(--duration-fast) var(--ease-standard);
+        }
+
+        .nav-btn:hover {
+            background: var(--color-secondary-hover);
+        }
+
+        .nav-btn.active {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            margin-bottom: var(--space-24);
+        }
+
+        .card h2 {
+            font-size: var(--font-size-2xl);
+            margin-bottom: var(--space-16);
+            color: var(--color-text);
+        }
+
+        .card h3 {
+            font-size: var(--font-size-xl);
+            margin-bottom: var(--space-12);
+            color: var(--color-text);
+        }
+
+        .prompt-type {
+            background: var(--color-bg-1);
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-16);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .prompt-type h4 {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-8);
+            color: var(--color-text);
+        }
+
+        .prompt-type p {
+            margin-bottom: var(--space-8);
+            color: var(--color-text-secondary);
+        }
+
+        .example {
+            background: var(--color-secondary);
+            padding: var(--space-12);
+            border-radius: var(--radius-sm);
+            margin-top: var(--space-8);
+            font-family: monospace;
+            font-size: var(--font-size-sm);
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-20);
+            margin-top: var(--space-20);
+        }
+
+        .video-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-16);
+        }
+
+        .video-card h4 {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-8);
+        }
+
+        .video-link {
+            display: inline-block;
+            padding: var(--space-8) var(--space-16);
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+            text-decoration: none;
+            border-radius: var(--radius-base);
+            margin-top: var(--space-12);
+            transition: background var(--duration-fast) var(--ease-standard);
+        }
+
+        .video-link:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .exercise-container {
+            background: var(--color-bg-2);
+            padding: var(--space-20);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-24);
+        }
+
+        .exercise-task {
+            margin-bottom: var(--space-16);
+        }
+
+        textarea {
+            width: 100%;
+            padding: var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            background: var(--color-surface);
+            color: var(--color-text);
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-base);
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: var(--space-12) var(--space-24);
+            border: none;
+            border-radius: var(--radius-base);
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            transition: all var(--duration-normal) var(--ease-standard);
+        }
+
+        .btn:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-secondary-hover);
+        }
+
+        .feedback {
+            margin-top: var(--space-12);
+            padding: var(--space-12);
+            border-radius: var(--radius-base);
+            display: none;
+        }
+
+        .feedback.success {
+            background: rgba(var(--color-success-rgb), 0.15);
+            color: var(--color-success);
+            border: 1px solid rgba(var(--color-success-rgb), 0.25);
+            display: block;
+        }
+
+        .feedback.error {
+            background: rgba(var(--color-error-rgb), 0.15);
+            color: var(--color-error);
+            border: 1px solid rgba(var(--color-error-rgb), 0.25);
+            display: block;
+        }
+
+        /* NEW STYLES FOR EXERCISE HINTS */
+        .instruction-box {
+            background: var(--color-bg-5);
+            border-left: 4px solid var(--color-primary);
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--space-24);
+        }
+        
+        .hint-toggle {
+            margin-bottom: var(--space-12);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .hint-toggle summary {
+            cursor: pointer;
+            font-weight: var(--font-weight-medium);
+            margin-bottom: var(--space-4);
+            user-select: none;
+        }
+
+        .hint-toggle p {
+            margin-top: var(--space-8);
+            padding: var(--space-12);
+            background: rgba(var(--color-info-rgb), 0.1);
+            border-radius: var(--radius-base);
+            color: var(--color-text);
+        }
+
+        .quiz-container {
+            background: var(--color-bg-3);
+            padding: var(--space-20);
+            border-radius: var(--radius-lg);
+        }
+
+        .question {
+            margin-bottom: var(--space-24);
+        }
+
+        .question h4 {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-12);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .option {
+            padding: var(--space-12);
+            background: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-standard);
+        }
+
+        .option:hover {
+            border-color: var(--color-primary);
+        }
+
+        .option.selected {
+            border-color: var(--color-primary);
+            background: var(--color-secondary);
+        }
+
+        .option.correct {
+            border-color: var(--color-success);
+            background: rgba(var(--color-success-rgb), 0.15);
+        }
+
+        .option.incorrect {
+            border-color: var(--color-error);
+            background: rgba(var(--color-error-rgb), 0.15);
+        }
+
+        .quiz-result {
+            margin-top: var(--space-24);
+            padding: var(--space-20);
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            display: none;
+        }
+
+        .quiz-result.show {
+            display: block;
+        }
+
+        .score {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-primary);
+            margin-bottom: var(--space-12);
+        }
+
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-20);
+            margin-top: var(--space-20);
+        }
+
+        .use-case-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            transition: transform var(--duration-normal) var(--ease-standard);
+        }
+
+        .use-case-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .use-case-card h4 {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-12);
+            color: var(--color-text);
+        }
+
+        .use-case-card p {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-12);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: var(--space-4) var(--space-12);
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-medium);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-12);
+            }
+
+            h1 {
+                font-size: var(--font-size-3xl);
+            }
+
+            .video-grid, .use-case-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Prompt Engineering Mastery</h1>
+            <p style="font-style: italic; color: gray;">Created by Monika Stoiber</p>
+            <p class="subtitle">Master the art of crafting effective AI prompts</p>
+        </header>
+
+        <nav role="tablist">
+            <button class="nav-btn active" role="tab" aria-selected="true" aria-controls="learn" id="tab-learn" onclick="showSection('learn')">Learn</button>
+            <button class="nav-btn" role="tab" aria-selected="false" aria-controls="videos" id="tab-videos" onclick="showSection('videos')">Video Tutorials</button>
+            <button class="nav-btn" role="tab" aria-selected="false" aria-controls="exercises" id="tab-exercises" onclick="showSection('exercises')">Exercises</button>
+            <button class="nav-btn" role="tab" aria-selected="false" aria-controls="usecases" id="tab-usecases" onclick="showSection('usecases')">Use Cases</button>
+            <button class="nav-btn" role="tab" aria-selected="false" aria-controls="quiz" id="tab-quiz" onclick="showSection('quiz')">Quiz</button>
+        </nav>
+
+        <main>
+            <section id="learn" class="section active" role="tabpanel" aria-labelledby="tab-learn">
+                <div class="card">
+                    <h2>📚 What is Prompt Engineering?</h2>
+                    <p>Prompt engineering is the practice of designing and refining input prompts to effectively communicate with AI language models (like ChatGPT, Claude, Gemini, Microsoft Copilot, or IBM Consulting Advantage 'ICA') to achieve desired outcomes. It involves understanding how AI models interpret instructions and crafting prompts that guide them to produce accurate, relevant, and useful responses.</p>
+                    <p style="margin-top: var(--space-12); padding: var(--space-12); background: var(--color-bg-5); border-radius: var(--radius-base); border-left: 4px solid var(--color-primary);"><strong>⏱️ Estimated Learning Time:</strong> 25-30 minutes | Complete this interactive guide to master fundamental prompt engineering techniques for enterprise AI tools.</p>
+                </div>
+
+                <div class="card">
+                    <h2>🔑 Main Types of Prompts</h2>
+
+                    <div class="prompt-type">
+                        <h4>1. Zero-Shot Prompting</h4>
+                        <p>Asking the AI to perform a task without providing any examples. The model relies entirely on its pre-trained knowledge.</p>
+                        <div class="example">
+                            <strong>Example:</strong><br>
+                            "Translate the following English text to French: 'Hello, how are you today?'"
+                        </div>
+                    </div>
+
+                    <div class="prompt-type">
+                        <h4>2. Few-Shot Prompting</h4>
+                        <p>Providing a few examples to demonstrate the pattern or format you want the AI to follow.</p>
+                        <div class="example">
+                            <strong>Example:</strong><br>
+                            "Classify the sentiment:<br>
+                            Text: 'I love this product!' → Positive<br>
+                            Text: 'This is terrible.' → Negative<br>
+                            Text: 'The service was excellent.' → ?"
+                        </div>
+                    </div>
+
+                    <div class="prompt-type">
+                        <h4>3. Chain-of-Thought (CoT) Prompting</h4>
+                        <p>Encouraging the AI to show its reasoning process step-by-step before providing the final answer.</p>
+                        <div class="example">
+                            <strong>Example:</strong><br>
+                            "A store has 15 apples. They sell 7 and receive a shipment of 20 more. How many apples do they have now? Let's think step by step."
+                        </div>
+                    </div>
+
+                    <div class="prompt-type">
+                        <h4>4. Role-Based Prompting</h4>
+                        <p>Assigning the AI a specific role or persona to guide its responses in a particular context.</p>
+                        <div class="example">
+                            <strong>Example:</strong><br>
+                            "You are an experienced software engineer. Explain how REST APIs work to a beginner."
+                        </div>
+                    </div>
+
+                    <div class="prompt-type">
+                        <h4>5. Instruction + Context Prompting</h4>
+                        <p>Combining clear instructions with relevant context helps AI tailor responses to your specific needs and situation.</p>
+                        <div class="example">
+                            <strong>Example (Personal Productivity):</strong><br>
+                            "Context: I'm a busy professional with 2 hours of free time on weekends.<br>
+                            Task: Create a weekly meal prep plan that's healthy, quick to prepare, and budget-friendly under $100/week. Include shopping list."
+                        </div>
+                    </div>
+
+                    <div class="prompt-type">
+                        <h4>6. Socratic or Exploratory Prompting</h4>
+                        <p>Guide the AI with open-ended questions aimed at deeper reasoning or exploring multiple viewpoints and perspectives.</p>
+                        <div class="example">
+                            <strong>Example (Personal Productivity):</strong><br>
+                            "What are the pros and cons of different time management methods (Pomodoro, Time Blocking, GTD)? Which would work best for someone who gets easily distracted?"
+                        </div>
+                    </div>
+
+                    <div class="prompt-type">
+                        <h4>7. Structured / Meta Prompting ⭐</h4>
+                        <p><strong>One of the most powerful techniques!</strong> This involves instructing the AI on specific output formats and reasoning structures. You aren't just asking <em>what</em> to say, but defining <em>how</em> the AI should organize and present that information. This is crucial for enterprise AI tools like Microsoft Copilot and IBM Consulting Advantage (ICA).</p>
+                        <div class="example">
+                            <strong>Example (Microsoft Copilot):</strong><br>
+                            "For each code suggestion you provide, follow this format: 1) Code snippet, 2) Explanation of what it does, 3) Potential edge cases, 4) Performance considerations. Always include error handling."
+                        </div>
+                        <div class="example" style="margin-top: var(--space-8);">
+                            <strong>Example (IBM Consulting Advantage 'ICA'):</strong><br>
+                            "When analyzing business data, structure your response as: 1) Executive Summary (2 sentences), 2) Key Findings (bullet points), 3) Data-driven Recommendations, 4) Implementation Steps, 5) Risk Assessment."
+                        </div>
+                        <div class="example" style="margin-top: var(--space-8);">
+                            <strong>Example (Personal Productivity):</strong><br>
+                            "For every productivity suggestion you provide, follow this format: 1) The technique name, 2) Time required, 3) Difficulty level (easy/medium/hard), 4) Expected impact (low/medium/high), 5) Step-by-step implementation guide."
+                        </div>
+                        <p style="margin-top: var(--space-8); color: var(--color-info);"><strong>Why it matters:</strong> Structured prompting ensures consistency across responses, standardizes outputs for team collaboration, builds reusable prompt templates for enterprise workflows, and creates personalized productivity systems.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🎯 Personal Productivity Focus</h2>
+                    <p style="background: var(--color-bg-5); padding: var(--space-16); border-radius: var(--radius-base); margin-bottom: var(--space-20);">
+                        <strong>Boost Your Personal Productivity:</strong> Effective prompting can transform your daily workflow, helping you manage tasks, learn faster, make better decisions, and achieve your goals more efficiently. Use these techniques to save hours each week and accomplish more with less stress.
+                    </p>
+
+                    <h3 style="margin-bottom: var(--space-12);">Key Productivity Applications</h3>
+                    <ul style="padding-left: var(--space-20); color: var(--color-text-secondary); margin-bottom: var(--space-20);">
+                        <li style="margin-bottom: var(--space-8);"><strong>Time Management:</strong> Create schedules, prioritize tasks, plan your day/week/month</li>
+                        <li style="margin-bottom: var(--space-8);"><strong>Learning & Skill Development:</strong> Get explanations, study plans, practice exercises</li>
+                        <li style="margin-bottom: var(--space-8);"><strong>Decision Making:</strong> Analyze options, weigh pros/cons, get structured advice</li>
+                        <li style="margin-bottom: var(--space-8);"><strong>Content Creation:</strong> Draft emails, write documents, brainstorm ideas</li>
+                        <li style="margin-bottom: var(--space-8);"><strong>Personal Organization:</strong> Meal planning, budget tracking, goal setting</li>
+                        <li style="margin-bottom: var(--space-8);"><strong>Problem Solving:</strong> Break down complex issues, find creative solutions</li>
+                    </ul>
+
+                    <div class="example">
+                        <strong>Productivity Prompt Template:</strong><br>
+                        "I want to [specific goal]. My constraints are [time/budget/skills]. My current situation is [context]. Please provide [specific output format] that helps me [desired outcome]."
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🏢 Enterprise AI Tools: Microsoft Copilot & IBM Consulting Advantage 'ICA'</h2>
+                    
+                    <div style="background: var(--color-bg-1); padding: var(--space-20); border-radius: var(--radius-lg); margin-bottom: var(--space-20);">
+                        <h3 style="margin-bottom: var(--space-12);">Microsoft Copilot</h3>
+                        <p style="color: var(--color-text-secondary); margin-bottom: var(--space-12);">Integrated across Microsoft 365, GitHub, and Azure, Copilot assists with code generation, document creation, data analysis, and workflow automation.</p>
+                        
+                        <h4 style="font-size: var(--font-size-base); margin: var(--space-12) 0 var(--space-8) 0;">Best Practices for Copilot:</h4>
+                        <ul style="padding-left: var(--space-20); color: var(--color-text-secondary); margin-bottom: var(--space-12);">
+                            <li style="margin-bottom: var(--space-4);">Use natural language with specific context about your task</li>
+                            <li style="margin-bottom: var(--space-4);">Reference specific files, data ranges, or code sections</li>
+                            <li style="margin-bottom: var(--space-4);">Leverage structured prompting to define output structure</li>
+                            <li style="margin-bottom: var(--space-4);">Iterate and refine prompts based on initial results</li>
+                        </ul>
+                        
+                        <div class="example">
+                            <strong>Example Prompt:</strong><br>
+                            "Analyze the Q4 sales data in Sheet1, rows 2-500. Create a summary with: 1) Total revenue by region, 2) Top 5 products by sales volume, 3) Month-over-month growth trends, 4) Recommendations for Q1 strategy. Format as a table with charts."
+                        </div>
+                    </div>
+
+                    <div style="background: var(--color-bg-3); padding: var(--space-20); border-radius: var(--radius-lg);">
+                        <h3 style="margin-bottom: var(--space-12);">IBM watsonx (IBM Consulting Advantage)</h3>
+                        <p style="color: var(--color-text-secondary); margin-bottom: var(--space-12);">IBM's enterprise AI platform for building, training, and deploying AI models with governance. Used in consulting for data analysis, automation, and decision intelligence.</p>
+                        
+                        <h4 style="font-size: var(--font-size-base); margin: var(--space-12) 0 var(--space-8) 0;">Best Practices for watsonx:</h4>
+                        <ul style="padding-left: var(--space-20); color: var(--color-text-secondary); margin-bottom: var(--space-12);">
+                            <li style="margin-bottom: var(--space-4);">Provide domain context and industry-specific terminology</li>
+                            <li style="margin-bottom: var(--space-4);">Use structured prompts with clear sections (context, task, constraints)</li>
+                            <li style="margin-bottom: var(--space-4);">Specify data sources and validation requirements</li>
+                            <li style="margin-bottom: var(--space-4);">Include compliance and governance considerations</li>
+                        </ul>
+                        
+                        <div class="example">
+                            <strong>Example Prompt:</strong><br>
+                            "Context: Supply chain optimization for retail client.<br>
+                            Task: Analyze inventory data and predict stockouts for next quarter.<br>
+                            Data Source: warehouse_inventory.csv (SKU, location, current_stock, lead_time)<br>
+                            Requirements: Identify high-risk SKUs, calculate reorder points, suggest safety stock levels.<br>
+                            Output: Executive summary + detailed risk matrix + actionable recommendations.<br>
+                            Constraints: Must comply with client's inventory policy (max 90-day stock)."
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>💡 Best Practices</h2>
+                    <ul style="padding-left: var(--space-20); color: var(--color-text-secondary);">
+                        <li style="margin-bottom: var(--space-8)">Be specific and clear in your instructions</li>
+                        <li style="margin-bottom: var(--space-8)">Provide context when necessary</li>
+                        <li style="margin-bottom: var(--space-8)">Use delimiters to separate different parts of the prompt</li>
+                        <li style="margin-bottom: var(--space-8)">Iterate and refine your prompts based on results</li>
+                        <li style="margin-bottom: var(--space-8)">Specify the desired output format</li>
+                        <li style="margin-bottom: var(--space-8)">Test prompts with edge cases</li>
+                        <li style="margin-bottom: var(--space-8)">Avoid ambiguous language</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="videos" class="section" role="tabpanel" aria-labelledby="tab-videos" aria-hidden="true">
+                <div class="card">
+                    <h2>🎥 Video Tutorials</h2>
+                    <p>Learn prompt engineering from expert-led video tutorials covering fundamentals to advanced techniques.</p>
+
+                    <div class="video-grid">
+                        <div class="video-card">
+                            <h4>Prompt Engineering Quick Start</h4>
+                            <p>Fast-paced introduction covering essential prompt engineering techniques and patterns.</p>
+                            <span class="badge">12 min</span>
+                            <a href="https://www.youtube.com/watch?v=0EH5PSlwBf8" target="_blank" rel="noopener noreferrer" class="video-link">Mastering PE in 10 Minutes</a>
+                        </div>
+
+                        <div class="video-card">
+                            <h4>Understanding Prompt Engineering - Microsoft</h4>
+                            <p>Microsoft's Generative AI for Beginners series covering fundamentals and best practices.</p>
+                            <span class="badge">15 min</span>
+                            <a href="https://www.youtube.com/watch?v=sh58vY0EYmA" target="_blank" rel="noopener noreferrer" class="video-link">Prompt Engineering with Copilot</a>
+                        </div>
+
+                        <div class="video-card">
+                            <h4>Microsoft Copilot Quick Guide</h4>
+                            <p>Essential tips for using Microsoft Copilot effectively in your daily workflow.</p>
+                            <span class="badge">8 min</span>
+                            <a href="https://www.youtube.com/watch?v=JbOJliF-Cn4" target="_blank" rel="noopener noreferrer" class="video-link">Copilot Tutorial - Beginner's Guide</a>
+                        </div>
+
+                        <div class="video-card">
+                            <h4>IBM watsonx in 10 Minutes</h4>
+                            <p>Rapid overview of IBM's enterprise AI platform and key features for consultants.</p>
+                            <span class="badge">10 min</span>
+                            <a href="https://www.youtube.com/watch?v=KM7l3lAtpmU" target="_blank" rel="noopener noreferrer" class="video-link">watsonx.data in 10 minutes</a>
+                        </div>
+
+                        <div class="video-card">
+                            <h4>ChatGPT Prompt Engineering Basics</h4>
+                            <p>Learn core prompting strategies to get better AI responses in minutes.</p>
+                            <span class="badge">14 min</span>
+                            <a href="https://www.youtube.com/watch?v=7kxpmBWQ9NM" target="_blank" rel="noopener noreferrer" class="video-link">ChatGPT Prompting Tips</a>
+                        </div>
+
+                        <div class="video-card">
+                            <h4>Meta Prompting Explained</h4>
+                            <p>Quick guide to teaching AI how to structure responses for consistent enterprise results.</p>
+                            <span class="badge">7 min</span>
+                            <a href="https://www.youtube.com/watch?v=K84Q8Rqz4CA" target="_blank" rel="noopener noreferrer" class="video-link">Creating Meta Prompts Guide</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="exercises" class="section" role="tabpanel" aria-labelledby="tab-exercises" aria-hidden="true">
+                <div class="card">
+                    <h2>✏️ Practice Exercises</h2>
+                    
+                    <div class="instruction-box">
+                        <h3>ℹ️ How to complete these exercises</h3>
+                        <p style="margin-bottom:8px; color: var(--color-text-secondary);">Practice is the key to mastery! Follow these steps for each exercise:</p>
+                        <ol style="padding-left: 20px; color: var(--color-text);">
+                            <li style="margin-bottom:4px;">Read the <strong>Task</strong> carefully to understand the goal.</li>
+                            <li style="margin-bottom:4px;">Use the <strong>"Need a hint?"</strong> dropdown if you are unsure how to start.</li>
+                            <li style="margin-bottom:4px;">Draft your prompt in the text box.</li>
+                            <li>Click <strong>Check Answer</strong> to see if you used the right techniques!</li>
+                        </ol>
+                    </div>
+
+                    <div class="exercise-container">
+                        <h3>Exercise 1: Zero-Shot to Few-Shot Conversion</h3>
+                        <div class="exercise-task">
+                            <p><strong>Task:</strong> Convert this zero-shot prompt into a few-shot prompt:</p>
+                            <p style="margin: var(--space-12) 0; padding: var(--space-12); background: var(--color-surface); border-radius: var(--radius-base);">"Extract the product name and price from product listings."</p>
+                            
+                            <details class="hint-toggle">
+                                <summary>💡 Need a hint?</summary>
+                                <p>To help the AI understand what you want, try giving it 2 or 3 examples first. Show it a product description and then show exactly how you want the name and price to look. Then, ask it to do the same for the new listing.</p>
+                            </details>
+
+                            <label for="exercise1">Write your few-shot prompt here:</label>
+                            <textarea id="exercise1" placeholder="Write your few-shot prompt here..."></textarea>
+                            <button class="btn" onclick="checkExercise(1)" style="margin-top: var(--space-12);">Check Answer</button>
+                            <div id="feedback1" class="feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="exercise-container">
+                        <h3>Exercise 2: Chain-of-Thought Prompt</h3>
+                        <div class="exercise-task">
+                            <p><strong>Task:</strong> Create a chain-of-thought prompt for this problem:</p>
+                            <p style="margin: var(--space-12) 0; padding: var(--space-12); background: var(--color-surface); border-radius: var(--radius-base);">"A bakery makes 240 cookies per day. They sell them in boxes of 12. If they already sold 8 boxes today, how many more boxes can they make?"</p>
+                            
+                            <details class="hint-toggle">
+                                <summary>💡 Need a hint?</summary>
+                                <p>Ask the AI to show its work instead of just guessing the answer. Add a phrase like "Let's think step by step" or ask it to calculate each part of the problem separately before giving the final number.</p>
+                            </details>
+
+                            <label for="exercise2">Write your chain-of-thought prompt here:</label>
+                            <textarea id="exercise2" placeholder="Write your chain-of-thought prompt here..."></textarea>
+                            <button class="btn" onclick="checkExercise(2)" style="margin-top: var(--space-12);">Check Answer</button>
+                            <div id="feedback2" class="feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="exercise-container">
+                        <h3>Exercise 3: Role-Based Prompt</h3>
+                        <div class="exercise-task">
+                            <p><strong>Task:</strong> Create a role-based prompt to get advice about investing in stocks for beginners.</p>
+                            
+                            <details class="hint-toggle">
+                                <summary>💡 Need a hint?</summary>
+                                <p>Tell the AI who it should pretend to be. Start your prompt with "Act as..." or "You are...". Think about who gives the best stock advice—maybe a careful financial advisor or a famous investor?</p>
+                            </details>
+
+                            <label for="exercise3">Write your role-based prompt here:</label>
+                            <textarea id="exercise3" placeholder="Write your role-based prompt here..."></textarea>
+                            <button class="btn" onclick="checkExercise(3)" style="margin-top: var(--space-12);">Check Answer</button>
+                            <div id="feedback3" class="feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="exercise-container">
+                        <h3>Exercise 4: Improve This Prompt</h3>
+                        <div class="exercise-task">
+                            <p><strong>Task:</strong> This prompt is vague. Rewrite it to be more specific:</p>
+                            <p style="margin: var(--space-12) 0; padding: var(--space-12); background: var(--color-surface); border-radius: var(--radius-base);">"Write something about climate change."</p>
+                            
+                            <details class="hint-toggle">
+                                <summary>💡 Need a hint?</summary>
+                                <p>Give the AI more details so it knows exactly what to write. Tell it: <strong>What</strong> to write about (the specific topic), <strong>Who</strong> will read it (the audience), <strong>How long</strong> it should be, and <strong>What goal</strong> you want to achieve.</p>
+                            </details>
+
+                            <label for="exercise4">Write your improved prompt here:</label>
+                            <textarea id="exercise4" placeholder="Write your improved prompt here..."></textarea>
+                            <button class="btn" onclick="checkExercise(4)" style="margin-top: var(--space-12);">Check Answer</button>
+                            <div id="feedback4" class="feedback"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="usecases" class="section" role="tabpanel" aria-labelledby="tab-usecases" aria-hidden="true">
+                <div class="card">
+                    <h2>🚀 Real-World Use Cases</h2>
+                    <p>Discover how prompt engineering is applied across different industries and departments.</p>
+
+                    <div class="use-case-grid">
+                        <div class="use-case-card">
+                            <span class="badge">Personal Productivity</span>
+                            <h4>Daily Planning & Time Management</h4>
+                            <p>Create personalized schedules, prioritize tasks, and optimize your daily routine for maximum productivity.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "I have 8 hours of work today with these tasks: [list]. Prioritize them using the Eisenhower Matrix. Create a time-blocked schedule with breaks. I'm most productive 9am-12pm."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Personal Productivity</span>
+                            <h4>Learning & Skill Development</h4>
+                            <p>Create custom learning plans, get explanations tailored to your level, and track your progress efficiently.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "I want to learn Python in 3 months, 1 hour daily. I know basic HTML/CSS. Create a week-by-week curriculum with projects, resources, and milestones."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Personal Productivity</span>
+                            <h4>Decision Making & Problem Solving</h4>
+                            <p>Analyze complex decisions, weigh options systematically, and get structured frameworks for better choices.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "I'm deciding between two job offers: Job A ($90k, startup, equity, 50hr weeks) vs Job B ($80k, established company, good work-life balance). Use a decision matrix to analyze: salary, growth potential, lifestyle, risk, 5-year career impact."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Marketing</span>
+                            <h4>Content Creation</h4>
+                            <p>Generate blog posts, social media content, ad copy, and email campaigns with precise targeting and brand voice.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Write a 300-word LinkedIn post about AI trends in marketing. Target: B2B marketers. Tone: Professional yet conversational."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Customer Service</span>
+                            <h4>Automated Support</h4>
+                            <p>Create chatbots that handle FAQs, complaints, and support tickets with empathy and accuracy.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Generate a polite response to a customer complaining about delayed shipping. Offer 15% discount on next order."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Software Dev</span>
+                            <h4>Code Generation (GitHub Copilot)</h4>
+                            <p>Generate code snippets, debug issues, write documentation, and create test cases efficiently using GitHub Copilot.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Write a Python function that validates email addresses using regex. Include error handling, docstring, and unit tests. Follow PEP 8 standards."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">HR</span>
+                            <h4>Recruitment</h4>
+                            <p>Create job descriptions, screen resumes, generate interview questions, and provide performance feedback.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Create 10 behavioral interview questions for a senior product manager role focusing on leadership and stakeholder management."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Sales</span>
+                            <h4>Lead Generation</h4>
+                            <p>Qualify leads, write personalized outreach emails, and analyze sales pipeline data.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Write a personalized cold email to a SaaS company CEO. Highlight how our analytics platform can reduce customer churn by 30%."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Education</span>
+                            <h4>Learning Content</h4>
+                            <p>Generate lesson plans, quizzes, explanations, and personalized study materials for students.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Explain photosynthesis to a 10-year-old using simple analogies. Include 3 fun facts."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Finance</span>
+                            <h4>Financial Analysis</h4>
+                            <p>Summarize financial reports, forecast budgets, analyze trends, and generate compliance documents.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Summarize Q4 2024 financial performance. Focus on revenue growth, cost reductions, and key metrics. 250 words."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Healthcare</span>
+                            <h4>Medical Documentation</h4>
+                            <p>Generate patient summaries, medical reports, and treatment explanations in accessible language.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Explain Type 2 diabetes treatment options to a patient. Use simple language, include lifestyle changes and medication options."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Legal</span>
+                            <h4>Document Review</h4>
+                            <p>Analyze contracts, summarize legal documents, and identify key clauses or risks.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Review this NDA and highlight: 1) Confidentiality scope, 2) Duration, 3) Exclusions, 4) Potential risks."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">E-commerce</span>
+                            <h4>Product Descriptions</h4>
+                            <p>Generate compelling product descriptions, reviews summaries, and recommendation engines.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Write a 150-word product description for noise-cancelling wireless headphones. Target: professionals working from home."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Operations</span>
+                            <h4>Process Optimization (IBM watsonx)</h4>
+                            <p>Analyze operational data, suggest efficiency improvements, and optimize inventory management using IBM Consulting Advantage.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Analyze supply chain data: warehouse_ops.csv. Suggest 5 improvements to reduce delivery time by 20%. Consider: logistics routes, inventory positioning, order batching, carrier performance. Provide ROI estimates."
+                            </div>
+                        </div>
+
+                        <div class="use-case-card">
+                            <span class="badge">Research</span>
+                            <h4>Literature Review</h4>
+                            <p>Summarize research papers, extract key findings, and identify research gaps.</p>
+                            <div class="example" style="font-size: var(--font-size-xs);">
+                                "Summarize 5 recent papers on neural networks in medical imaging. Extract: methods, datasets, accuracy, limitations."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="quiz" class="section" role="tabpanel" aria-labelledby="tab-quiz" aria-hidden="true">
+                <div class="card">
+                    <h2>🎓 Test Your Knowledge</h2>
+                    <p>Complete this quiz to test your understanding of prompt engineering concepts.</p>
+
+                    <div class="quiz-container">
+                        <div class="question" data-question-num="1">
+                            <h4>Question 1: What is zero-shot prompting?</h4>
+                            <div class="options">
+                                <div class="option" data-correct="true" onclick="selectOption(this, 1)">
+                                    A) Asking the AI without providing any examples
+                                </div>
+                                <div class="option" onclick="selectOption(this, 1)">
+                                    B) Providing multiple examples before the task
+                                </div>
+                                <div class="option" onclick="selectOption(this, 1)">
+                                    C) Breaking down reasoning into steps
+                                </div>
+                                <div class="option" onclick="selectOption(this, 1)">
+                                    D) Assigning the AI a specific role
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="2">
+                            <h4>Question 2: Which prompt type is best for complex mathematical problems?</h4>
+                            <div class="options">
+                                <div class="option" onclick="selectOption(this, 2)">
+                                    A) Zero-shot prompting
+                                </div>
+                                <div class="option" data-correct="true" onclick="selectOption(this, 2)">
+                                    B) Chain-of-thought prompting
+                                </div>
+                                <div class="option" onclick="selectOption(this, 2)">
+                                    C) Role-based prompting
+                                </div>
+                                <div class="option" onclick="selectOption(this, 2)">
+                                    D) Structured / Meta prompting
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="3">
+                            <h4>Question 3: What is the main advantage of few-shot prompting?</h4>
+                            <div class="options">
+                                <div class="option" onclick="selectOption(this, 3)">
+                                    A) It requires no examples
+                                </div>
+                                <div class="option" data-correct="true" onclick="selectOption(this, 3)">
+                                    B) It helps the AI understand the desired pattern
+                                </div>
+                                <div class="option" onclick="selectOption(this, 3)">
+                                    C) It's faster than other methods
+                                </div>
+                                <div class="option" onclick="selectOption(this, 3)">
+                                    D) It doesn't need clear instructions
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="4">
+                            <h4>Question 4: What does role-based prompting involve?</h4>
+                            <div class="options">
+                                <div class="option" onclick="selectOption(this, 4)">
+                                    A) Providing multiple examples
+                                </div>
+                                <div class="option" data-correct="true" onclick="selectOption(this, 4)">
+                                    B) Assigning the AI a specific persona or expertise
+                                </div>
+                                <div class="option" onclick="selectOption(this, 4)">
+                                    C) Breaking down complex tasks
+                                </div>
+                                <div class="option" onclick="selectOption(this, 4)">
+                                    D) Using simple one-word prompts
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="5">
+                            <h4>Question 5: Which is a best practice in prompt engineering?</h4>
+                            <div class="options">
+                                <div class="option" onclick="selectOption(this, 5)">
+                                    A) Keep prompts as vague as possible
+                                </div>
+                                <div class="option" onclick="selectOption(this, 5)">
+                                    B) Never iterate on prompts
+                                </div>
+                                <div class="option" data-correct="true" onclick="selectOption(this, 5)">
+                                    C) Be specific and provide clear context
+                                </div>
+                                <div class="option" onclick="selectOption(this, 5)">
+                                    D) Avoid specifying output format
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="6">
+                            <h4>Question 6: What is Socratic or Exploratory prompting best used for?</h4>
+                            <div class="options">
+                                <div class="option" onclick="selectOption(this, 6)">
+                                    A) Getting quick yes/no answers
+                                </div>
+                                <div class="option" data-correct="true" onclick="selectOption(this, 6)">
+                                    B) Exploring multiple viewpoints and deeper reasoning
+                                </div>
+                                <div class="option" onclick="selectOption(this, 6)">
+                                    C) Translating between languages
+                                </div>
+                                <div class="option" onclick="selectOption(this, 6)">
+                                    D) Generating code snippets
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="7">
+                            <h4>Question 7: In which industry is prompt engineering used for content creation?</h4>
+                            <div class="options">
+                                <div class="option" data-correct="true" onclick="selectOption(this, 7)">
+                                    A) Marketing
+                                </div>
+                                <div class="option" onclick="selectOption(this, 7)">
+                                    B) Finance only
+                                </div>
+                                <div class="option" onclick="selectOption(this, 7)">
+                                    C) Legal only
+                                </div>
+                                <div class="option" onclick="selectOption(this, 7)">
+                                    D) None of the above
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="8">
+                            <h4>Question 8: What should you avoid in prompt engineering?</h4>
+                            <div class="options">
+                                <div class="option" onclick="selectOption(this, 8)">
+                                    A) Clear instructions
+                                </div>
+                                <div class="option" onclick="selectOption(this, 8)">
+                                    B) Specific requirements
+                                </div>
+                                <div class="option" data-correct="true" onclick="selectOption(this, 8)">
+                                    C) Ambiguous language
+                                </div>
+                                <div class="option" onclick="selectOption(this, 8)">
+                                    D) Iterative refinement
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="9">
+                            <h4>Question 9: Which tool is integrated across Microsoft 365 for AI assistance?</h4>
+                            <div class="options">
+                                <div class="option" data-correct="true" onclick="selectOption(this, 9)">
+                                    A) Microsoft Copilot
+                                </div>
+                                <div class="option" onclick="selectOption(this, 9)">
+                                    B) IBM watsonx
+                                </div>
+                                <div class="option" onclick="selectOption(this, 9)">
+                                    C) Google Bard
+                                </div>
+                                <div class="option" onclick="selectOption(this, 9)">
+                                    D) Amazon Q
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="10">
+                            <h4>Question 10: What should you include when prompting IBM Consulting Advantage 'ICA'?</h4>
+                            <div class="options">
+                                <div class="option" onclick="selectOption(this, 10)">
+                                    A) Only the final question
+                                </div>
+                                <div class="option" data-correct="true" onclick="selectOption(this, 10)">
+                                    B) Context, data sources, constraints, and governance requirements
+                                </div>
+                                <div class="option" onclick="selectOption(this, 10)">
+                                    C) Just a simple yes/no question
+                                </div>
+                                <div class="option" onclick="selectOption(this, 10)">
+                                    D) Only code snippets
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="11">
+                            <h4>Question 11: What makes Instruction + Context prompting effective?</h4>
+                            <div class="options">
+                                <div class="option" data-correct="true" onclick="selectOption(this, 11)">
+                                    A) It combines clear instructions with relevant background information
+                                </div>
+                                <div class="option" onclick="selectOption(this, 11)">
+                                    B) It requires no examples
+                                </div>
+                                <div class="option" onclick="selectOption(this, 11)">
+                                    C) It's the simplest prompting method
+                                </div>
+                                <div class="option" onclick="selectOption(this, 11)">
+                                    D) It only works with one-word prompts
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-num="12">
+                            <h4>Question 12: How can prompt engineering boost personal productivity?</h4>
+                            <div class="options">
+                                <div class="option" onclick="selectOption(this, 12)">
+                                    A) By replacing all human decision-making
+                                </div>
+                                <div class="option" data-correct="true" onclick="selectOption(this, 12)">
+                                    B) By helping with task prioritization, learning plans, and decision analysis
+                                </div>
+                                <div class="option" onclick="selectOption(this, 12)">
+                                    C) By eliminating the need for planning
+                                </div>
+                                <div class="option" onclick="selectOption(this, 12)">
+                                    D) It doesn't help with productivity
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn" onclick="submitQuiz()" style="margin-top: var(--space-24);">Submit Quiz</button>
+                        <button class="btn btn-secondary" onclick="resetQuiz()" style="margin-top: var(--space-24); margin-left: var(--space-12);">Reset Quiz</button>
+
+                        <div id="quiz-result" class="quiz-result">
+                            <div class="score" id="score-display"></div>
+                            <p id="result-message"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Store user selection: { questionNum: optionElement }
+        const quizSelections = {}; 
+        let quizSubmitted = false;
+
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            const buttons = document.querySelectorAll('.nav-btn');
+            
+            // Hide all sections
+            sections.forEach(section => {
+                section.classList.remove('active');
+                section.setAttribute('aria-hidden', 'true'); 
+            });
+            
+            buttons.forEach(button => {
+                button.classList.remove('active');
+                button.setAttribute('aria-selected', 'false');
+            });
+            
+            // Show active section
+            const activeSection = document.getElementById(sectionId);
+            const activeButton = document.getElementById(`tab-${sectionId}`);
+
+            activeSection.classList.add('active');
+            activeSection.setAttribute('aria-hidden', 'false');
+            activeButton.classList.add('active');
+            activeButton.setAttribute('aria-selected', 'true');
+        }
+
+        // Exercise Logic
+        function checkExercise(exerciseNum) {
+            const textarea = document.getElementById(`exercise${exerciseNum}`);
+            const feedback = document.getElementById(`feedback${exerciseNum}`);
+            const answer = textarea.value.trim().toLowerCase(); 
+
+            if (answer.length < 20) {
+                feedback.className = 'feedback error';
+                feedback.textContent = 'Please provide a more detailed answer (at least 20 characters).';
+                return;
+            }
+
+            // Simple keyword check
+            const keywords = {
+                1: ['example', 'product:', 'price:', 'input:', 'output:'],
+                2: ['step', 'first', 'then', 'calculate', 'think step by step'],
+                3: ['you are', 'expert', 'advisor', 'financial', 'investing'],
+                4: ['write', 'article', 'essay', 'explain', 'words', 'format', 'target', 'cause', 'impact', 'solution']
+            };
+
+            const hasKeywords = keywords[exerciseNum] ? keywords[exerciseNum].some(k => answer.includes(k)) : true;
+
+            if (hasKeywords) {
+                feedback.className = 'feedback success';
+                feedback.textContent = '✓ Great job! Your prompt shows understanding of the concept. Keep practicing to refine your skills.';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = 'Good effort! Try to include more specific elements like examples, step-by-step instructions, or role definitions depending on the exercise.';
+            }
+        }
+
+        // Quiz Logic
+        function selectOption(element, questionNum) {
+            if (quizSubmitted) return;
+
+            const question = element.closest('.question');
+            const options = question.querySelectorAll('.option');
+            
+            options.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            quizSelections[questionNum] = element; 
+        }
+
+        function submitQuiz() {
+            if (quizSubmitted) return;
+            
+            const totalQuestions = document.querySelectorAll('.question').length;
+            if (Object.keys(quizSelections).length < totalQuestions) {
+                alert(`Please answer all ${totalQuestions} questions before submitting.`);
+                return;
+            }
+
+            quizSubmitted = true;
+            let score = 0;
+
+            document.querySelectorAll('.question').forEach(question => {
+                const qNum = question.dataset.questionNum;
+                const selectedEl = quizSelections[qNum];
+                
+                if (selectedEl && selectedEl.dataset.correct === "true") {
+                    score++;
+                    selectedEl.classList.add('correct');
+                } else if (selectedEl) {
+                    selectedEl.classList.add('incorrect');
+                    const correctOption = question.querySelector('[data-correct="true"]');
+                    if(correctOption) correctOption.classList.add('correct');
+                }
+            });
+
+            const resultDiv = document.getElementById('quiz-result');
+            const percentage = Math.round((score / totalQuestions) * 100);
+            
+            document.getElementById('score-display').textContent = `${score}/${totalQuestions} (${percentage}%)`;
+            
+            const resultMessage = document.getElementById('result-message');
+            if (percentage >= 90) {
+                resultMessage.textContent = '🎉 Excellent! You have mastered prompt engineering concepts!';
+            } else if (percentage >= 70) {
+                resultMessage.textContent = '👍 Good job! You have a solid understanding. Review the topics you missed.';
+            } else if (percentage >= 50) {
+                resultMessage.textContent = '📚 Not bad! Keep learning and reviewing the materials to improve.';
+            } else {
+                resultMessage.textContent = '💪 Keep practicing! Review the learning materials and try again.';
+            }
+            
+            resultDiv.classList.add('show');
+        }
+
+        function resetQuiz() {
+            quizSubmitted = false;
+            for (let key in quizSelections) delete quizSelections[key];
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+            });
+            document.getElementById('quiz-result').classList.remove('show');
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('learn');
+        });
+    </script>
+</body>
+</html>
